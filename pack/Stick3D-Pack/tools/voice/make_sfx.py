@@ -73,3 +73,30 @@ save('heart',y)
 # slash: quick blade swipe
 x=t(.3); save('slash',bp(rng.standard_normal(len(x)),2500,9000)*np.exp(-x*14)*np.clip(x/.02,0,1)+np.sin(2*np.pi*3200*x)*np.exp(-x*30)*.25)
 print('sfx ok')
+
+# ---- v8 (gym video): cartoon set ----
+def saw(ph): return 2*((ph/(2*np.pi))%1)-1
+# sad trombone: 4 falling notes, last one wobbles
+y=np.zeros(int(SR*1.9))
+for i,(f,st,d) in enumerate([(293.7,0,.32),(277.2,.34,.32),(261.6,.68,.32),(246.9,1.02,.85)]):
+    x=t(d); vib=1+(0.03*np.sin(2*np.pi*5.5*x) if i==3 else 0); ph=2*np.pi*np.cumsum(f*vib*np.ones_like(x))/SR
+    n=bp(saw(ph)+0.4*saw(2*ph),80,2500)*np.minimum(1,x/0.03)*np.exp(-x*(1.2 if i==3 else 3)); a=int(st*SR); y[a:a+len(n)]+=n[:len(y)-a]
+save('trombone',y)
+# record scratch: noise through a fast up/down sweep
+x=t(.42); f=np.where(x<.2,600+3000*x/.2,3600-3000*(x-.2)/.22); n=rng.standard_normal(len(x)); ph=2*np.pi*np.cumsum(f)/SR
+save('scratch',bp(n*(0.6+0.4*np.sin(ph)),300,5000)*np.sin(np.pi*np.clip(x/.42,0,1)))
+# honk: two-tone square horn
+x=t(.38); sq=lambda f: np.sign(np.sin(2*np.pi*f*x)); save('honk',bp(sq(392)+0.8*sq(466),150,3000)*np.minimum(1,x/0.01)*np.exp(-x*2))
+# cha-ching: drawer click + bell pair
+y=np.zeros(int(SR*.9)); c=bp(rng.standard_normal(int(SR*.05)),1500,7000)*np.exp(-t(.05)*90); y[:len(c)]+=c
+for st,f in [(.08,2093),(.2,2637)]:
+    x=t(.6); n=(np.sin(2*np.pi*f*x)+.5*np.sin(2*np.pi*f*2.01*x))*np.exp(-x*6); a=int(st*SR); y[a:a+len(n)]+=n[:len(y)-a]
+save('chaching',y)
+# party horn: buzzy rising blare
+x=t(.55); f=380+160*np.clip(x/.15,0,1); ph=2*np.pi*np.cumsum(f)/SR; save('horn',bp(saw(ph)+0.5*saw(1.5*ph),200,4000)*np.minimum(1,x/0.02)*np.exp(-np.maximum(0,x-.35)*12))
+# boing: spring wobble down
+x=t(.6); f=300*np.exp(-x*1.5)*(1+0.25*np.sin(2*np.pi*14*x)*np.exp(-x*3)); ph=2*np.pi*np.cumsum(f)/SR; save('boing',np.sin(ph)*np.exp(-x*4))
+# sting: dramatic low hit + rising chord
+y=np.zeros(int(SR*1.0)); x=t(1.0)
+for f in [110,164.8,220,261.6]: y+=saw(2*np.pi*f*x*(1+0.02*x))*np.exp(-x*2.5)
+save('sting',bp(y,60,3000)+np.sin(2*np.pi*(45+60*np.exp(-x*15))*x)*np.exp(-x*5)*2)
